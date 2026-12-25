@@ -1,10 +1,5 @@
 #include "reader.h"
 
-#include "const.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 /* Lit une ligne de taille quelconque avec les fonctions C standard.
    Retourne 1 pour une ligne, 0 pour la fin du fichier, -1 pour une erreur.
    Le buffer est réalloué si nécessaire et le '\n' final est retiré. */
@@ -45,8 +40,7 @@ static int read_line(FILE *file, char **line, int *capacity) {
 /* Convertit une production textuelle en tableau de symboles.
    "n $F" sans les espaces, par exemple "n$F", donne deux symboles :
    le terminal 'n', puis le non-terminal 'F'. */
-static int parse_production(const char *text, symbol **symbols,
-                            int *length) {
+static int parse_production(const char *text, symbol **symbols, int *length) {
   int max_length = strlen(text);
   int i = 0;
   int n = 0;
@@ -92,6 +86,7 @@ static int parse_rule(const char *line, rule *result) {
   result->left_member.is_terminal = 0;
   result->right_member = NULL;
   result->right_len = 0;
+  result->visited = 0;
 
   if (line[0] == '\0' || line[1] != ':')
     return -1;

@@ -10,7 +10,7 @@ void print_symbols(symbol *symbols, int size) {
 }
 
 void print_rule(rule rule) {
-  printf("%c: ", rule.left_member.token);
+  printf("%c:", rule.left_member.token);
   print_symbols(rule.right_member, rule.right_len);
 }
 
@@ -24,78 +24,53 @@ int are_rules_right_member_equal(symbol *a, int a_len, symbol *b, int b_len) {
   return 1;
 }
 
-symbol *first(rule *rules, symbol *word, int symbol_len, int *result_len,
-              int rules_count) {
-  int r_size = symbol_len > 0 ? symbol_len : 1;
-  symbol *r = (symbol *)malloc(sizeof(symbol) * r_size);
-  int i = 0;
-
+symbol *first(rule *rules, int rules_len, symbol *word, int symbol_len,
+              int *result_len, int *has_epsilon) {
+  // START INIT
+  *result_len = 0;
+  int rule_index = 0;
+  *has_epsilon = 0;
+  symbol current_symbol = word[0];
+  symbol *r = (symbol *)malloc(sizeof(*r));
   if (r == NULL) {
     *result_len = 0;
     return NULL;
   }
-  *result_len = 0;
 
-  for (int j = 0; j < symbol_len; j++) {
-    if (word[j].is_terminal) {
-      if (i >= r_size) {
-        int new_size = r_size * 2;
-        symbol *new_r = (symbol *)realloc(r, sizeof(symbol) * new_size);
-        if (new_r == NULL) {
-          free(r);
-          *result_len = 0;
-          return NULL;
-        }
-        r = new_r;
-        r_size = new_size;
-      }
-      r[i] = word[j];
-      i++;
-    } else {
-      int rule_index = 0;
-      int temp_len = 0;
-      symbol *temp;
+  if (symbol_len == 0) {
+    *has_epsilon = 1;
+    return r;
+  }
+  // END INIT
 
-      while ((rule_index < rules_count &&
-              word[j].token != rules[rule_index].left_member.token) ||
-             are_rules_right_member_equal(word, symbol_len,
-                                          rules[rule_index].right_member,
-                                          rules[rule_index].right_len)) {
-        rule_index++;
-      }
-      if (rule_index == rules_count) {
-        free(r);
-        *result_len = 0;
-        return NULL;
-      }
-
-      temp = first(rules, rules[rule_index].right_member,
-                   rules[rule_index].right_len, &temp_len, rules_count);
-      if (temp == NULL) {
-        free(r);
-        *result_len = 0;
-        return NULL;
-      }
-
-      if (i + temp_len > r_size) {
-        int new_size = i + temp_len;
-        symbol *new_r = (symbol *)realloc(r, sizeof(symbol) * new_size);
-        if (new_r == NULL) {
-          free(temp);
-          free(r);
-          *result_len = 0;
-          return NULL;
-        }
-        r = new_r;
-        r_size = new_size;
-      }
-      memcpy(r + i, temp, temp_len * sizeof(*temp));
-      free(temp);
-      i += temp_len;
-    }
-    *result_len = i;
+  if (current_symbol.is_terminal) {
+    r[0] = current_symbol;
+    return r;
   }
 
-  *result_len = i;
+  stack pile;
+  rule current_rule;
+  stack_init(&pile, rules_len);
+  stack_push(&pile, &rules[0]);
+  // il faudrait empiler les symboles plutot que les règles, c'est une mémoire
+  // pour le parcours des symboles, le parcours des règles peut être
+  // parfaitement itératif.
+  while (!stack_is_empty(&pile)) {
+    // TOUT CE CODE EST NUL, ce n'est pas ce qu'il faut vraiment faire
+    // stack_pop(&pile, &current_rule);
+    // if (current_rule.left_member.token == current_symbol.token &&
+    //     !current_rule.visited) {
+    //   if (current_rule.right_len == 0) {
+    //     *has_epsilon = 1;
+    //   } else if (current_rule.right_member[0].is_terminal) {
+    //     *result_len += 1;
+    //     r[*result_len - 1] = current_rule.right_member[0];
+    //   }
+    // } else {
+    //   rule_index++;
+    //   stack_push(&pile, &rules[rule_index]);
+    // }
+  }
+
   return r;
 }

@@ -5,12 +5,13 @@
 
 int main() {
   int count;
-  rule *rules = create_rules("../test2.txt", &count);
-  int res_len;
-  print_rule(rules[0]);
-  symbol *temp =
-      first(rules, rules[0].right_member, rules[0].right_len, &res_len, count);
-  print_symbols(temp, res_len);
-  free_rules(rules, count);
+  rule *rules = create_rules("../test4.txt", &count);
+  rule r = rules[2];
+  symbol *s = malloc(sizeof(symbol));
+  s[0] = r.left_member;
+  // print_rule(r);
+  int result_len;
+  symbol *temp = first(rules, count, s, 1, &result_len);
+  // print_symbols(temp, result_len);
   return 0;
 }
